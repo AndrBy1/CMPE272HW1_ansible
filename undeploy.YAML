@@ -1,0 +1,26 @@
+#undeploy service
+---
+- name: Un-deploy webserver
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Disable hello-web
+      systemd:
+        name: hello-web
+        state: stopped
+        enabled: false
+
+    - name: Remove systemd
+      file:
+        path: /etc/systemd/system/hello-web.service
+        state: absent
+
+    - name: Reload systemd
+      systemd:
+        daemon_reload: true
+
+    - name: Remove web root 
+      file:
+        path: /var/www/sjsu
+        state: absent

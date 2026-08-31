@@ -1,0 +1,40 @@
+#deploy service
+---
+- name: Deploy service
+  hosts: webservers
+  become: true
+  
+  tasks:
+    - name: Create web directory
+      file:
+        path: /var/www/sjsu
+        state: directory
+
+    - name: Deploy html
+      template:
+        src: src/index.html.j2
+        dest: /var/www/sjsu/index.html
+
+    - name: Create systemd service
+      copy:
+        dest: /etc/systemd/system/hello-web.service
+        content: |
+          [Unit]
+          Description= Simple Web Server
+          After=network.target
+
+          [Service]
+          WorkingDirectory=/var/www/sjsu
+          ExecStart=/usr/bin/python3 -m http.server 8080
+          Restart=always
+          User=www-data
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Start and enable the service
+      systemd:
+        daemon_reload: true
+        name: hello-web
+        state: started
+        enabled: true
